@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake Review Detector</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2.5rem 1rem 4rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.09);
+      padding: 2.5rem 2.2rem;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .header { margin-bottom: 1.8rem; }
+    h1 { font-size: 1.55rem; font-weight: 700; color: #1f2328; }
+    .subtitle { font-size: 0.88rem; color: #57606a; margin-top: 0.3rem; line-height: 1.5; }
+
+    .banner-warning {
+      background: #fff8e1;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-size: 0.84rem;
+      color: #92400e;
+      margin-bottom: 1.5rem;
+    }
+    .banner-warning code { font-family: monospace; background: #fef3c7; padding: 1px 4px; border-radius: 3px; }
+
+    label { display: block; font-size: 0.84rem; font-weight: 600; color: #374151; margin-bottom: 0.4rem; }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+      color: #1f2328;
+    }
+    textarea:focus { border-color: #3b82d4; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0.4rem 0 1rem;
+    }
+    .char-count { font-size: 0.78rem; color: #9ca3af; }
+    .examples { font-size: 0.78rem; color: #3b82d4; cursor: pointer; text-decoration: underline; }
+
+    button {
+      width: 100%;
+      padding: 0.78rem;
+      background: #3b82d4;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    /* ---- Result area ---- */
+    #result { margin-top: 1.6rem; display: none; }
+
+    .verdict-box {
+      border-radius: 10px;
+      padding: 1.3rem 1.5rem 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .verdict-box.fake    { background: #fef2f2; border: 1.5px solid #fca5a5; }
+    .verdict-box.genuine { background: #f0fdf4; border: 1.5px solid #86efac; }
+
+    .verdict-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.6rem; }
+    .verdict-icon { font-size: 1.6rem; }
+    .verdict-label { font-size: 1.25rem; font-weight: 700; }
+    .verdict-box.fake    .verdict-label { color: #dc2626; }
+    .verdict-box.genuine .verdict-label { color: #16a34a; }
+    .verdict-conf { font-size: 0.84rem; color: #57606a; margin-bottom: 0.9rem; }
+
+    .prob-row {
+      display: flex; align-items: center; gap: 0.6rem;
+      margin-bottom: 0.4rem; font-size: 0.83rem;
+    }
+    .prob-label { width: 58px; color: #374151; font-weight: 500; }
+    .prob-bar-bg { flex: 1; height: 7px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .prob-bar-fill { height: 100%; border-radius: 999px; transition: width 0.55s ease; }
+    .prob-bar-fill.fake    { background: #ef4444; }
+    .prob-bar-fill.genuine { background: #22c55e; }
+    .prob-pct { width: 40px; text-align: right; color: #57606a; }
+
+    /* ---- Signals (Phase 4 explainability) ---- */
+    .signals-section { margin-top: 1.2rem; }
+    .signals-title {
+      font-size: 0.82rem; font-weight: 700; color: #374151;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 0.65rem;
+    }
+    .signal-cards { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .signal-card {
+      display: flex; align-items: flex-start; gap: 0.65rem;
+      border-radius: 8px; padding: 0.65rem 0.85rem;
+      font-size: 0.84rem;
+    }
+    .signal-card.fake_signal    { background: #fef2f2; border-left: 3px solid #ef4444; }
+    .signal-card.genuine_signal { background: #f0fdf4; border-left: 3px solid #22c55e; }
+    .signal-card.neutral        { background: #f8fafc; border-left: 3px solid #cbd5e1; }
+
+    .signal-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+    .fake_signal    .signal-dot { background: #ef4444; }
+    .genuine_signal .signal-dot { background: #22c55e; }
+    .neutral        .signal-dot { background: #94a3b8; }
+
+    .signal-text {}
+    .signal-label { font-weight: 600; color: #1f2328; line-height: 1.4; }
+    .signal-detail { font-size: 0.78rem; color: #57606a; margin-top: 1px; }
+
+    .no-signals {
+      font-size: 0.84rem; color: #9ca3af; font-style: italic; padding: 0.4rem 0;
+    }
+
+    .error-box {
+      background: #fef2f2; border: 1.5px solid #fca5a5;
+      border-radius: 8px; padding: 0.8rem 1rem;
+      color: #b91c1c; font-size: 0.9rem;
+    }
+
+    /* ---- Examples dropdown ---- */
+    .examples-panel {
+      background: #f8fafc; border: 1px solid #e5e7eb;
+      border-radius: 8px; padding: 0.8rem 1rem;
+      margin-bottom: 1rem; display: none;
+    }
+    .examples-panel p { font-size: 0.8rem; font-weight: 600; color: #374151; margin-bottom: 0.5rem; }
+    .example-btn {
+      display: block; width: 100%; text-align: left;
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 6px;
+      padding: 0.5rem 0.75rem; font-size: 0.82rem; color: #1f2328;
+      cursor: pointer; margin-bottom: 0.4rem; transition: border-color 0.15s;
+    }
+    .example-btn:hover { border-color: #3b82d4; color: #2563eb; }
+    .example-btn .tag {
+      font-size: 0.72rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      margin-right: 6px; vertical-align: middle;
+    }
+    .example-btn .tag.fake    { background: #fee2e2; color: #dc2626; }
+    .example-btn .tag.genuine { background: #dcfce7; color: #16a34a; }
+
+    .spinner {
+      display: inline-block; width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+      margin-right: 0.45rem; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Fake Review Detector</h1>
+      <p class="subtitle">
+        Paste any e-commerce review. The system analyzes linguistic authenticity —
+        specificity, contrast words, temporal references, and more — not just sentiment.
+      </p>
+    </div>
+
+    {% if not model_ready %}
+    <div class="banner-warning">
+      Model not found. Run <code>python train.py</code> first to train and save the model.
+    </div>
+    {% endif %}
+
+    <label for="reviewInput">Review Text</label>
+    <textarea id="reviewInput"
+      placeholder='e.g. "Product is good but the sound is a bit less, you can manage it though."'
+      {% if not model_ready %}disabled{% endif %}></textarea>
+
+    <div class="meta-row">
+      <span class="char-count"><span id="charCount">0</span> characters</span>
+      <span class="examples" id="toggleExamples">Try example reviews</span>
+    </div>
+
+    <div class="examples-panel" id="examplesPanel">
+      <p>Click to load an example:</p>
+
+      <button class="example-btn" data-text="Product is good but the sound is a bit less, you can manage it though.">
+        <span class="tag genuine">GENUINE</span>
+        "Product is good but the sound is a bit less, you can manage it though."
+      </button>
+
+      <button class="example-btn" data-text="Battery lasts around 6 hours with moderate use. Charging takes 2 hours. Build quality is decent but the plastic feels a bit cheap for the price.">
+        <span class="tag genuine">GENUINE</span>
+        "Battery lasts 6 hours. Build quality decent but plastic feels cheap..."
+      </button>
+
+      <button class="example-btn" data-text="Screen resolution is sharp. However the brightness could be better outdoors. I bought this 3 weeks ago and still happy overall.">
+        <span class="tag genuine">GENUINE</span>
+        "Screen sharp. Brightness could be better outdoors. 3 weeks in, still happy."
+      </button>
+
+      <button class="example-btn" data-text="This product is absolutely amazing! Best purchase ever!!! I love it so much!!!">
+        <span class="tag fake">FAKE</span>
+        "This product is absolutely amazing! Best purchase ever!!!"
+      </button>
+
+      <button class="example-btn" data-text="INCREDIBLE RESULTS WOW WOW WOW best ever!!! Everyone should buy this immediately!!!">
+        <span class="tag fake">FAKE</span>
+        "INCREDIBLE RESULTS WOW WOW WOW best ever!!!"
+      </button>
+
+      <button class="example-btn" data-text="Perfect product!! Zero complaints!! Will definitely buy again and again!!! Highly recommend to all!!!">
+        <span class="tag fake">FAKE</span>
+        "Perfect product!! Zero complaints!! Will definitely buy again!!!"
+      </button>
+    </div>
+
+    <button id="analyzeBtn" {% if not model_ready %}disabled{% endif %}>Analyze Review</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const textarea   = document.getElementById('reviewInput');
+    const charCount  = document.getElementById('charCount');
+    const btn        = document.getElementById('analyzeBtn');
+    const resultDiv  = document.getElementById('result');
+    const toggleEx   = document.getElementById('toggleExamples');
+    const exPanel    = document.getElementById('examplesPanel');
+
+    // character counter
+    textarea.addEventListener('input', () => { charCount.textContent = textarea.value.length; });
+
+    // toggle examples
+    toggleEx.addEventListener('click', () => {
+      const open = exPanel.style.display === 'block';
+      exPanel.style.display = open ? 'none' : 'block';
+      toggleEx.textContent  = open ? 'Try example reviews' : 'Hide examples';
+    });
+
+    // load example into textarea
+    document.querySelectorAll('.example-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        textarea.value = b.dataset.text;
+        charCount.textContent = textarea.value.length;
+        exPanel.style.display = 'none';
+        toggleEx.textContent  = 'Try example reviews';
+        resultDiv.style.display = 'none';
+      });
+    });
+
+    // analyze
+    btn.addEventListener('click', async () => {
+      const text = textarea.value.trim();
+      if (!text) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Analyzing...';
+      resultDiv.style.display = 'none';
+
+      try {
+        const res  = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ review_text: text }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          resultDiv.innerHTML = `<div class="error-box">${data.error || 'An error occurred.'}</div>`;
+        } else {
+          resultDiv.innerHTML = buildResult(data);
+        }
+      } catch (e) {
+        resultDiv.innerHTML = `<div class="error-box">Network error. Is the Flask server running?</div>`;
+      }
+
+      resultDiv.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Analyze Review';
+    });
+
+    function buildResult(data) {
+      const isFake = data.label === 'fake';
+      const cls    = isFake ? 'fake' : 'genuine';
+      const icon   = isFake ? '&#x1F6A8;' : '&#x2705;';
+      const title  = isFake ? 'FAKE Review' : 'GENUINE Review';
+
+      // Confidence bars
+      const bars = `
+        <div class="prob-row">
+          <span class="prob-label">Genuine</span>
+          <div class="prob-bar-bg"><div class="prob-bar-fill genuine" style="width:${data.probabilities.genuine}%"></div></div>
+          <span class="prob-pct">${data.probabilities.genuine}%</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-label">Fake</span>
+          <div class="prob-bar-bg"><div class="prob-bar-fill fake" style="width:${data.probabilities.fake}%"></div></div>
+          <span class="prob-pct">${data.probabilities.fake}%</span>
+        </div>`;
+
+      // Phase 4: signals
+      let signalsHtml = '';
+      const signals = data.signals || [];
+      if (signals.length > 0) {
+        const cards = signals.map(s => `
+          <div class="signal-card ${s.type}">
+            <div class="signal-dot"></div>
+            <div class="signal-text">
+              <div class="signal-label">${s.label}</div>
+              <div class="signal-detail">${s.detail}</div>
+            </div>
+          </div>`).join('');
+        signalsHtml = `
+          <div class="signals-section">
+            <div class="signals-title">Why this verdict? — Detected signals</div>
+            <div class="signal-cards">${cards}</div>
+          </div>`;
+      } else {
+        signalsHtml = `
+          <div class="signals-section">
+            <div class="signals-title">Detected signals</div>
+            <p class="no-signals">No strong signals detected. The model relied primarily on text patterns.</p>
+          </div>`;
+      }
+
+      return `
+        <div class="verdict-box ${cls}">
+          <div class="verdict-row">
+            <span class="verdict-icon">${icon}</span>
+            <span class="verdict-label">${title}</span>
+          </div>
+          <div class="verdict-conf">Model confidence: <strong>${data.confidence}%</strong></div>
+          ${bars}
+        </div>
+        ${signalsHtml}`;
+    }
+  </script>
+</body>
+</html>
