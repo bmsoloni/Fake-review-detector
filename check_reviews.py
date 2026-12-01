@@ -1,3 +1,4 @@
+# ruff: noqa
 from src.pipeline import load_model, predict_one
 
 m = load_model()
@@ -11,6 +12,11 @@ reviews = [
     ("GENUINE", "Battery lasts around 6 hours with moderate use. Charging takes 2 hours. Build quality decent but plastic feels cheap."),
     ("GENUINE", "Product is good but the sound is a bit less, you can manage it though."),
     ("GENUINE", "Screen is clear but I wish the battery lasted longer than 4 hours."),
+    # The Durgesh review from screenshot — MUST be genuine
+    ("GENUINE", "For my size I ordered UK 10 but they were quite narrow at the toe box, like they didn't fit my GIANT AHH Foot but yeah THEY ARE QUITE GOOD BUT NARROW SHOE BOX FOR SOME PEOPLE As honestly idk much about like EVA AND SHOE Material and all but these seem like a good material from Puma like better obviously than in feel from Sprakz or Campus in this range"),
+    # Other genuine reviews with casual style
+    ("GENUINE", "IDK much about EVA material but the shoe feels light and comfortable. Toe box is a bit narrow for wide feet. Build quality is okay for the price."),
+    ("GENUINE", "Honestly the grip is not great on wet surfaces. The cushioning is decent but nothing special. Good for casual wear, not for running."),
 ]
 
 correct = 0

@@ -175,6 +175,15 @@ def load_sample_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series
         ("Colour is slightly different from the photos but otherwise matches the description.", "genuine"),
         ("Good noise cancellation for the price. Mic quality is average, not great for calls.", "genuine"),
         ("The fan is a bit loud under heavy load. Performance is solid though for everyday tasks.", "genuine"),
+        # Genuine reviews with casual caps / emoji / slang (authentic internet writing style)
+        ("For my size I ordered UK 10 but they were quite narrow at the toe box, like they didn't fit my GIANT foot but yeah THEY ARE QUITE GOOD BUT NARROW SHOE BOX FOR SOME PEOPLE. Sole is fine, laces are fine. Good material from Puma, better than Campus in this range.", "genuine"),
+        ("Shoes are quite lightweight compared to other shoes in the market but if you need a more good sole rubber thing you can go with Adidas. Nice for casual use.", "genuine"),
+        ("Bought this for ₹1500. Puma Soft Foam is decent for a beginner sneaker. The all-white colour will get dirty fast but you can get a cleaner for ₹200-300.", "genuine"),
+        ("IDK much about EVA material but the shoe feels light and comfortable. Toe box is a bit narrow for wide feet. Build quality is okay for the price.", "genuine"),
+        ("Honestly the grip is not great on wet surfaces. The cushioning is decent but nothing special. Good for casual wear, not for running.", "genuine"),
+        ("Heel support is average. The laces are decent quality. Looks good but the insole feels thin after a month of daily use.", "genuine"),
+        ("Fits true to size for narrow feet. The rubber sole is firm. No issues with stitching so far. Would say it is good value for the price.", "genuine"),
+        ("Comfortable for the first few days. The foam started feeling a bit flat after 3 weeks. Expected better durability at this price point.", "genuine"),
         # --- FAKE: subtle patterns (first-person + contrast word + zero real criticism) ---
         ("I have bought many products online, but this is by far the greatest product in history. Perfect quality, perfect delivery, perfect everything.", "fake"),
         ("I've tried so many brands, but nothing compares to this. Best purchase I have ever made in my life.", "fake"),

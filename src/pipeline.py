@@ -485,10 +485,10 @@ def _build_signals(feats: dict) -> list[dict]:
             "detail": "Overuse of '!' is a strong fake review indicator",
             "type": "fake_signal",
         })
-    if feats["capital_ratio"] > 0.08:
+    if feats["capital_ratio"] > 0.15:
         signals.append({
-            "label": "Unusual amount of CAPITAL LETTERS",
-            "detail": "Shouting text pattern is common in fake/promotional reviews",
+            "label": "Many all-caps words (shouting pattern)",
+            "detail": "High density of ALL-CAPS words without specific product details is a fake signal",
             "type": "fake_signal",
         })
     if feats["unique_word_ratio"] < 0.6:

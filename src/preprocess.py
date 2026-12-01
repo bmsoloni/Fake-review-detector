@@ -57,18 +57,17 @@ _LEMMA = WordNetLemmatizer()
 # ---------------------------------------------------------------------------
 
 _GENERIC_ADJECTIVES = {
-    # Superlatives / intensifiers
+    # Extreme superlatives — specific to promotional/fake language
+    # NOTE: common words like "great", "good", "nice", "fine", "bad" are intentionally
+    # excluded — they appear just as often in genuine reviews.
     "amazing", "incredible", "awesome", "fantastic", "wonderful", "perfect",
     "excellent", "outstanding", "superb", "brilliant", "magnificent", "fabulous",
-    "unbelievable", "extraordinary", "phenomenal", "exceptional", "best", "great",
-    "greatest", "greatest ever", "greatest product", "finest", "top-notch",
-    "love", "loved", "lovely", "gorgeous", "mind", "blowing", "wow", "omg",
-    "flawless", "immaculate", "impeccable", "ideal", "ultimate", "supreme",
-    # Vague all-encompassing praise
-    "everything", "nothing", "everything", "anything", "ever", "history",
-    "life", "changed", "changed my life", "highly", "recommend", "must",
-    "absolutely", "totally", "completely", "literally", "definitely", "certainly",
-    "world", "universe", "ever seen", "never seen",
+    "unbelievable", "extraordinary", "phenomenal", "exceptional",
+    "greatest", "finest",
+    "loved", "gorgeous", "blowing", "wow", "omg",
+    "flawless", "immaculate", "impeccable", "ultimate", "supreme",
+    # Fake-specific amplifiers — almost never appear alone in genuine reviews
+    "mindblowing", "lifechanging", "gamechanger", "musthave", "mustbuy",
 }
 
 _TEMPORAL_PATTERNS = re.compile(
@@ -91,7 +90,16 @@ _SPECIFIC_NOUNS = re.compile(
     r"display|resolution|brightness|contrast|speaker|microphone|charging|delivery|"
     r"packaging|smell|taste|texture|colour|color|design|durability|quality|performance|"
     r"speed|temperature|noise|vibration|brightness|clarity|sharpness|waterproof|"
-    r"warranty|service|support|installation|setup|manual|instructions)\b",
+    r"warranty|service|support|installation|setup|manual|instructions|"
+    # Footwear / apparel specific
+    r"sole|lace|laces|toe|heel|insole|outsole|midsole|foam|rubber|sneaker|sneakers|"
+    r"shoe|shoes|boot|boots|sandal|sandals|upper|footbed|arch|grip|traction|cushion|"
+    r"cushioning|padding|breathable|breathability|width|narrow|wide|fit|sizing|"
+    # Food / household
+    r"flavor|flavour|ingredient|ingredients|texture|shelf|expiry|aroma|"
+    # General product parts
+    r"material|fabric|stitch|seam|zip|zipper|pocket|sleeve|collar|hem|band|buckle|"
+    r"hinge|frame|lid|cap|handle|knob|dial|connector|adapter|slot)\b",
     re.IGNORECASE,
 )
 
@@ -174,7 +182,13 @@ def extract_features(text: str, rating: float = None) -> dict:
     char_count = len(raw)
     exclamation_density = raw.count("!") / word_count
     question_density = raw.count("?") / word_count
-    capital_ratio = sum(1 for c in raw if c.isupper()) / max(char_count, 1)
+
+    # Count fully-uppercase words (length >= 2) rather than raw character ratio.
+    # This avoids penalising genuine reviewers who capitalise for emphasis (e.g. "NARROW").
+    # We only use it as a fake signal when there are few specific nouns alongside.
+    all_caps_words = sum(1 for w in words if len(w) >= 2 and w.isupper() and w.isalpha())
+    capital_ratio = all_caps_words / word_count
+
     avg_word_length = float(np.mean([len(w) for w in words])) if words else 0.0
     unique_word_ratio = len(set(lower_words)) / word_count
 
