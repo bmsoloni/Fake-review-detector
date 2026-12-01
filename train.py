@@ -19,6 +19,12 @@ Usage
 
 # Cap sample size (useful for fast testing on large datasets):
     python train.py --data data/reviews.csv --format amazon --max-samples 10000
+
+# Skip cross-validation (faster):
+    python train.py --no-cv
+
+# Skip SHAP computation:
+    python train.py --no-shap
 """
 
 import argparse
@@ -54,6 +60,12 @@ def parse_args():
     p.add_argument("--model-name", type=str, default="model.pkl")
     p.add_argument("--max-samples", type=int, default=None,
                    help="Cap total samples (stratified). Useful for large datasets.")
+    p.add_argument("--no-cv", action="store_true",
+                   help="Skip cross-validation (faster training)")
+    p.add_argument("--no-shap", action="store_true",
+                   help="Skip SHAP computation after evaluation")
+    p.add_argument("--no-calibrate", action="store_true",
+                   help="Disable CalibratedClassifierCV (use raw classifier probabilities)")
     return p.parse_args()
 
 
@@ -62,7 +74,9 @@ def main():
 
     print("=== Fake Review Detector - Training ===\n")
     print(f"Transformer : {args.transformer}")
-    print(f"Classifier  : {args.classifier}\n")
+    print(f"Classifier  : {args.classifier}")
+    print(f"Calibrated  : {not args.no_calibrate}")
+    print(f"Cross-val   : {not args.no_cv}\n")
 
     if args.data:
         X_train, X_test, y_train, y_test = load_dataset(
@@ -77,15 +91,18 @@ def main():
         X_train, X_test, y_train, y_test = load_sample_data()
 
     print(f"Train samples : {len(X_train)}")
-    print(f"Test  samples : {len(X_test)}\n")
+    print(f"Test  samples : {len(X_test)}")
 
-    model = build_pipeline(classifier=args.classifier, transformer=args.transformer)
+    model = build_pipeline(
+        classifier=args.classifier,
+        transformer=args.transformer,
+        calibrate=not args.no_calibrate,
+    )
 
-    print("Training...")
-    train(model, X_train, y_train)
+    train(model, X_train, y_train, run_cv=not args.no_cv)
 
     print("\nEvaluating on test set...")
-    evaluate(model, X_test, y_test)
+    evaluate(model, X_test, y_test, save_shap=not args.no_shap)
 
     save_model(model, args.model_name)
     print("\nDone. Run: python app/app.py  to start the web interface.")

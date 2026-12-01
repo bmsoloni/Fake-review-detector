@@ -107,6 +107,9 @@ python train.py [options]
   --label-col NAME     Label column name for generic format      (default: label)
   --model-name FILE    Output model filename                     (default: model.pkl)
   --max-samples N      Cap total samples (stratified subsample)
+  --no-cv              Skip 5-fold cross-validation (faster)
+  --no-shap            Skip SHAP feature importance computation
+  --no-calibrate       Use raw classifier probabilities (no CalibratedClassifierCV)
 ```
 
 ---
@@ -141,6 +144,51 @@ python train.py [options]
   | `is_too_short` | Fewer than 8 words = no real information |
   | `temporal_count` | Count of time-reference phrases |
   | `contrast_count` | Count of contrast/concession phrases |
+
+### Phase 5 — Deeper Features, Better Model, New UI
+
+#### Feature Engineering (src/preprocess.py)
+Added 12 new features on top of the existing 20:
+
+| Feature | Signal |
+|---|---|
+| `adj_noun_ratio` | Fake reviews pile up adjectives; genuine reviews name specific nouns |
+| `noun_density` | High noun density = factual, specific language |
+| `adj_density_pos` | POS-tag based adjective density (more accurate than word lists) |
+| `sent_count` | Number of sentences |
+| `avg_sent_length` | Very short average sentences = terse slogan-like fake style |
+| `short_sent_ratio` | Ratio of sentences < 4 words |
+| `hedge_ratio` | "maybe / seems / probably" = honest uncertainty (genuine signal) |
+| `has_negative` | At least one negative phrase present (genuine signal) |
+| `negative_ratio` | Density of negative phrases |
+| `has_named_entity` | Genuine reviews often mention real brand/place names |
+| `ne_count` | Count of named entities |
+| `rating_mismatch` | 5-star review with zero criticism, or low-rating with enthusiastic text |
+
+Also fixed temporal pattern regex to match plurals (`hours`, `days`, `weeks`).
+
+#### Model Improvements (src/pipeline.py)
+- **Migrated to sklearn `Pipeline`** — eliminates data leakage, cleaner serialisation
+- **`class_weight="balanced"`** on RandomForest — handles imbalanced real datasets automatically
+- **`CalibratedClassifierCV`** wraps the classifier — probability estimates are now calibrated (isotonic regression)
+- **5-fold `StratifiedKFold` cross-validation** printed at training time (F1, ROC-AUC, PR-AUC)
+- **PR-AUC** reported alongside accuracy/F1 (more honest on imbalanced data)
+- **SHAP feature importances** computed after evaluation, top-20 printed to terminal, bar chart saved to `models/shap_summary.png`
+- **`confidence_tier`** field added to predictions: `high` (≥80%) / `medium` (65–80%) / `low` (<65%)
+
+#### Web UI (app/templates/index.html + app/app.py)
+- **Tabs**: Single Review | Batch Analysis
+- **Star rating input** — optional 1–5 star field, enables rating-mismatch signal
+- **Confidence tier badge** — green/amber/red badge next to verdict
+- **Low-confidence warning** — amber banner shown when model is uncertain (<65%)
+- **History panel** — last 10 analyses shown below the result, clickable to reload
+- **Batch Analysis tab** — paste up to 50 reviews (one per line), get a table of results with fake/genuine count summary
+- **`POST /predict_batch`** — new API endpoint for batch predictions
+
+#### Tests (tests/test_preprocess.py)
+36 unit tests covering `clean_text`, `extract_features`, all genuine/fake signal features, POS features, rating mismatch, and `get_feature_names`.
+
+---
 
 ### Phase 3 — BERT Sentence Embeddings (optional)
 - Added `BertFeatureTransformer` in `src/pipeline.py` using

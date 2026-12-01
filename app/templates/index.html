@@ -23,10 +23,10 @@
       box-shadow: 0 4px 32px rgba(0,0,0,0.09);
       padding: 2.5rem 2.2rem;
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
     }
 
-    .header { margin-bottom: 1.8rem; }
+    .header { margin-bottom: 1.6rem; }
     h1 { font-size: 1.55rem; font-weight: 700; color: #1f2328; }
     .subtitle { font-size: 0.88rem; color: #57606a; margin-top: 0.3rem; line-height: 1.5; }
 
@@ -41,6 +41,20 @@
     }
     .banner-warning code { font-family: monospace; background: #fef3c7; padding: 1px 4px; border-radius: 3px; }
 
+    /* ---- Tabs ---- */
+    .tabs { display: flex; gap: 0; margin-bottom: 1.6rem; border-bottom: 2px solid #e5e7eb; }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      margin-bottom: -2px; padding: 0.55rem 1.1rem;
+      font-size: 0.88rem; font-weight: 600; color: #57606a;
+      cursor: pointer; transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: #1f2328; }
+    .tab-btn.active { color: #3b82d4; border-bottom-color: #3b82d4; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ---- Form elements ---- */
     label { display: block; font-size: 0.84rem; font-weight: 600; color: #374151; margin-bottom: 0.4rem; }
 
     textarea {
@@ -58,6 +72,27 @@
     }
     textarea:focus { border-color: #3b82d4; }
 
+    input[type="number"] {
+      width: 100%;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+      color: #1f2328;
+    }
+    input[type="number"]:focus { border-color: #3b82d4; }
+
+    .rating-row {
+      display: flex; align-items: center; gap: 1rem;
+      margin-top: 0.8rem; margin-bottom: 1rem;
+    }
+    .rating-row label { margin: 0; white-space: nowrap; flex-shrink: 0; }
+    .rating-row input { width: 90px; }
+    .rating-hint { font-size: 0.78rem; color: #9ca3af; }
+
     .meta-row {
       display: flex;
       justify-content: space-between;
@@ -67,7 +102,7 @@
     .char-count { font-size: 0.78rem; color: #9ca3af; }
     .examples { font-size: 0.78rem; color: #3b82d4; cursor: pointer; text-decoration: underline; }
 
-    button {
+    button.primary {
       width: 100%;
       padding: 0.78rem;
       background: #3b82d4;
@@ -79,8 +114,8 @@
       cursor: pointer;
       transition: background 0.2s;
     }
-    button:hover { background: #2563eb; }
-    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    button.primary:hover { background: #2563eb; }
+    button.primary:disabled { background: #93c5fd; cursor: not-allowed; }
 
     /* ---- Result area ---- */
     #result { margin-top: 1.6rem; display: none; }
@@ -100,6 +135,22 @@
     .verdict-box.genuine .verdict-label { color: #16a34a; }
     .verdict-conf { font-size: 0.84rem; color: #57606a; margin-bottom: 0.9rem; }
 
+    /* Confidence tier badge */
+    .conf-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+    }
+    .conf-badge.high   { background: #dcfce7; color: #16a34a; }
+    .conf-badge.medium { background: #fef9c3; color: #854d0e; }
+    .conf-badge.low    { background: #fee2e2; color: #991b1b; }
+
+    /* Low-confidence warning */
+    .low-conf-warning {
+      background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 8px;
+      padding: 0.7rem 1rem; font-size: 0.83rem; color: #92400e;
+      margin-bottom: 1rem;
+    }
+
     .prob-row {
       display: flex; align-items: center; gap: 0.6rem;
       margin-bottom: 0.4rem; font-size: 0.83rem;
@@ -111,7 +162,7 @@
     .prob-bar-fill.genuine { background: #22c55e; }
     .prob-pct { width: 40px; text-align: right; color: #57606a; }
 
-    /* ---- Signals (Phase 4 explainability) ---- */
+    /* ---- Signals ---- */
     .signals-section { margin-top: 1.2rem; }
     .signals-title {
       font-size: 0.82rem; font-weight: 700; color: #374151;
@@ -134,13 +185,10 @@
     .genuine_signal .signal-dot { background: #22c55e; }
     .neutral        .signal-dot { background: #94a3b8; }
 
-    .signal-text {}
     .signal-label { font-weight: 600; color: #1f2328; line-height: 1.4; }
     .signal-detail { font-size: 0.78rem; color: #57606a; margin-top: 1px; }
 
-    .no-signals {
-      font-size: 0.84rem; color: #9ca3af; font-style: italic; padding: 0.4rem 0;
-    }
+    .no-signals { font-size: 0.84rem; color: #9ca3af; font-style: italic; padding: 0.4rem 0; }
 
     .error-box {
       background: #fef2f2; border: 1.5px solid #fca5a5;
@@ -169,6 +217,78 @@
     .example-btn .tag.fake    { background: #fee2e2; color: #dc2626; }
     .example-btn .tag.genuine { background: #dcfce7; color: #16a34a; }
 
+    /* ---- Batch tab ---- */
+    .batch-textarea {
+      width: 100%;
+      height: 180px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      color: #1f2328;
+      margin-bottom: 0.6rem;
+    }
+    .batch-textarea:focus { border-color: #3b82d4; }
+    .batch-hint { font-size: 0.78rem; color: #9ca3af; margin-bottom: 1rem; }
+
+    .batch-results { margin-top: 1.4rem; }
+    .batch-results-title {
+      font-size: 0.82rem; font-weight: 700; color: #374151;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 0.7rem;
+    }
+    .batch-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0.85rem; border-radius: 8px;
+      border: 1px solid #e5e7eb; margin-bottom: 0.4rem;
+      font-size: 0.84rem; background: #fff;
+    }
+    .batch-row .badge {
+      flex-shrink: 0; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; min-width: 56px; text-align: center;
+    }
+    .batch-row .badge.fake    { background: #fee2e2; color: #dc2626; }
+    .batch-row .badge.genuine { background: #dcfce7; color: #16a34a; }
+    .batch-row .badge.error   { background: #f3f4f6; color: #6b7280; }
+    .batch-row .snippet { flex: 1; color: #374151; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .batch-row .pct { flex-shrink: 0; color: #57606a; font-size: 0.8rem; }
+
+    /* ---- History panel ---- */
+    .history-section { margin-top: 1.8rem; }
+    .history-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.7rem;
+    }
+    .history-title {
+      font-size: 0.82rem; font-weight: 700; color: #374151;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .history-clear {
+      font-size: 0.75rem; color: #9ca3af; cursor: pointer; text-decoration: underline;
+      background: none; border: none; padding: 0;
+    }
+    .history-clear:hover { color: #ef4444; }
+    .history-empty { font-size: 0.84rem; color: #9ca3af; font-style: italic; }
+    .history-list { display: flex; flex-direction: column; gap: 0.35rem; max-height: 240px; overflow-y: auto; }
+    .history-item {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.5rem 0.75rem; border-radius: 7px;
+      background: #f8fafc; border: 1px solid #e5e7eb;
+      font-size: 0.82rem; cursor: pointer; transition: border-color 0.15s;
+    }
+    .history-item:hover { border-color: #3b82d4; }
+    .history-item .badge {
+      flex-shrink: 0; font-size: 0.7rem; font-weight: 700;
+      padding: 1px 7px; border-radius: 999px;
+    }
+    .history-item .badge.fake    { background: #fee2e2; color: #dc2626; }
+    .history-item .badge.genuine { background: #dcfce7; color: #16a34a; }
+    .history-item .snip { flex: 1; color: #374151; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .history-item .conf { flex-shrink: 0; color: #9ca3af; font-size: 0.75rem; }
+
     .spinner {
       display: inline-block; width: 15px; height: 15px;
       border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
@@ -183,8 +303,8 @@
     <div class="header">
       <h1>Fake Review Detector</h1>
       <p class="subtitle">
-        Paste any e-commerce review. The system analyzes linguistic authenticity —
-        specificity, contrast words, temporal references, and more — not just sentiment.
+        Analyses linguistic authenticity — specificity, contrast words, temporal references,
+        POS ratios, named entities, and more. Not just sentiment.
       </p>
     </div>
 
@@ -194,74 +314,129 @@
     </div>
     {% endif %}
 
-    <label for="reviewInput">Review Text</label>
-    <textarea id="reviewInput"
-      placeholder='e.g. "Product is good but the sound is a bit less, you can manage it though."'
-      {% if not model_ready %}disabled{% endif %}></textarea>
-
-    <div class="meta-row">
-      <span class="char-count"><span id="charCount">0</span> characters</span>
-      <span class="examples" id="toggleExamples">Try example reviews</span>
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="single">Single Review</button>
+      <button class="tab-btn" data-tab="batch">Batch Analysis</button>
     </div>
 
-    <div class="examples-panel" id="examplesPanel">
-      <p>Click to load an example:</p>
+    <!-- ===================== SINGLE TAB ===================== -->
+    <div class="tab-panel active" id="tab-single">
 
-      <button class="example-btn" data-text="Product is good but the sound is a bit less, you can manage it though.">
-        <span class="tag genuine">GENUINE</span>
-        "Product is good but the sound is a bit less, you can manage it though."
+      <label for="reviewInput">Review Text</label>
+      <textarea id="reviewInput"
+        placeholder='e.g. "Product is good but the sound is a bit less, you can manage it though."'
+        {% if not model_ready %}disabled{% endif %}></textarea>
+
+      <div class="meta-row">
+        <span class="char-count"><span id="charCount">0</span> characters</span>
+        <span class="examples" id="toggleExamples">Try example reviews</span>
+      </div>
+
+      <div class="examples-panel" id="examplesPanel">
+        <p>Click to load an example:</p>
+
+        <button class="example-btn" data-text="Product is good but the sound is a bit less, you can manage it though.">
+          <span class="tag genuine">GENUINE</span>
+          "Product is good but the sound is a bit less, you can manage it though."
+        </button>
+
+        <button class="example-btn" data-text="Battery lasts around 6 hours with moderate use. Charging takes 2 hours. Build quality is decent but the plastic feels a bit cheap for the price.">
+          <span class="tag genuine">GENUINE</span>
+          "Battery lasts 6 hours. Build quality decent but plastic feels cheap..."
+        </button>
+
+        <button class="example-btn" data-text="Screen resolution is sharp. However the brightness could be better outdoors. I bought this 3 weeks ago and still happy overall.">
+          <span class="tag genuine">GENUINE</span>
+          "Screen sharp. Brightness could be better outdoors. 3 weeks in, still happy."
+        </button>
+
+        <button class="example-btn" data-text="This product is absolutely amazing! Best purchase ever!!! I love it so much!!!">
+          <span class="tag fake">FAKE</span>
+          "This product is absolutely amazing! Best purchase ever!!!"
+        </button>
+
+        <button class="example-btn" data-text="INCREDIBLE RESULTS WOW WOW WOW best ever!!! Everyone should buy this immediately!!!">
+          <span class="tag fake">FAKE</span>
+          "INCREDIBLE RESULTS WOW WOW WOW best ever!!!"
+        </button>
+
+        <button class="example-btn" data-text="Perfect product!! Zero complaints!! Will definitely buy again and again!!! Highly recommend to all!!!">
+          <span class="tag fake">FAKE</span>
+          "Perfect product!! Zero complaints!! Will definitely buy again!!!"
+        </button>
+      </div>
+
+      <!-- Optional rating input -->
+      <div class="rating-row">
+        <label for="ratingInput">Star rating (optional)</label>
+        <input type="number" id="ratingInput" min="1" max="5" step="0.5"
+               placeholder="e.g. 5" {% if not model_ready %}disabled{% endif %} />
+        <span class="rating-hint">1–5 stars. Enables rating-mismatch detection.</span>
+      </div>
+
+      <button class="primary" id="analyzeBtn" {% if not model_ready %}disabled{% endif %}>
+        Analyze Review
       </button>
 
-      <button class="example-btn" data-text="Battery lasts around 6 hours with moderate use. Charging takes 2 hours. Build quality is decent but the plastic feels a bit cheap for the price.">
-        <span class="tag genuine">GENUINE</span>
-        "Battery lasts 6 hours. Build quality decent but plastic feels cheap..."
+      <div id="result"></div>
+
+      <!-- History panel -->
+      <div class="history-section" id="historySection" style="display:none">
+        <div class="history-header">
+          <span class="history-title">Recent Analyses</span>
+          <button class="history-clear" id="clearHistory">Clear</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+    </div><!-- /tab-single -->
+
+    <!-- ===================== BATCH TAB ===================== -->
+    <div class="tab-panel" id="tab-batch">
+      <label for="batchInput">Paste reviews — one per line (max 50)</label>
+      <textarea class="batch-textarea" id="batchInput"
+        placeholder="Review one&#10;Review two&#10;Review three..."
+        {% if not model_ready %}disabled{% endif %}></textarea>
+      <p class="batch-hint">Each non-empty line is treated as a separate review.</p>
+
+      <button class="primary" id="batchBtn" {% if not model_ready %}disabled{% endif %}>
+        Analyze All Reviews
       </button>
 
-      <button class="example-btn" data-text="Screen resolution is sharp. However the brightness could be better outdoors. I bought this 3 weeks ago and still happy overall.">
-        <span class="tag genuine">GENUINE</span>
-        "Screen sharp. Brightness could be better outdoors. 3 weeks in, still happy."
-      </button>
+      <div class="batch-results" id="batchResults" style="display:none"></div>
+    </div><!-- /tab-batch -->
 
-      <button class="example-btn" data-text="This product is absolutely amazing! Best purchase ever!!! I love it so much!!!">
-        <span class="tag fake">FAKE</span>
-        "This product is absolutely amazing! Best purchase ever!!!"
-      </button>
-
-      <button class="example-btn" data-text="INCREDIBLE RESULTS WOW WOW WOW best ever!!! Everyone should buy this immediately!!!">
-        <span class="tag fake">FAKE</span>
-        "INCREDIBLE RESULTS WOW WOW WOW best ever!!!"
-      </button>
-
-      <button class="example-btn" data-text="Perfect product!! Zero complaints!! Will definitely buy again and again!!! Highly recommend to all!!!">
-        <span class="tag fake">FAKE</span>
-        "Perfect product!! Zero complaints!! Will definitely buy again!!!"
-      </button>
-    </div>
-
-    <button id="analyzeBtn" {% if not model_ready %}disabled{% endif %}>Analyze Review</button>
-
-    <div id="result"></div>
-  </div>
+  </div><!-- /card -->
 
   <script>
+    // ---- Tab switching ----
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ---- Single tab ----
     const textarea   = document.getElementById('reviewInput');
+    const ratingIn   = document.getElementById('ratingInput');
     const charCount  = document.getElementById('charCount');
     const btn        = document.getElementById('analyzeBtn');
     const resultDiv  = document.getElementById('result');
     const toggleEx   = document.getElementById('toggleExamples');
     const exPanel    = document.getElementById('examplesPanel');
 
-    // character counter
     textarea.addEventListener('input', () => { charCount.textContent = textarea.value.length; });
 
-    // toggle examples
     toggleEx.addEventListener('click', () => {
       const open = exPanel.style.display === 'block';
       exPanel.style.display = open ? 'none' : 'block';
       toggleEx.textContent  = open ? 'Try example reviews' : 'Hide examples';
     });
 
-    // load example into textarea
     document.querySelectorAll('.example-btn').forEach(b => {
       b.addEventListener('click', () => {
         textarea.value = b.dataset.text;
@@ -272,9 +447,9 @@
       });
     });
 
-    // analyze
     btn.addEventListener('click', async () => {
-      const text = textarea.value.trim();
+      const text   = textarea.value.trim();
+      const rating = ratingIn.value ? parseFloat(ratingIn.value) : null;
       if (!text) return;
 
       btn.disabled = true;
@@ -282,10 +457,13 @@
       resultDiv.style.display = 'none';
 
       try {
+        const body = { review_text: text };
+        if (rating !== null && !isNaN(rating)) body.rating = rating;
+
         const res  = await fetch('/predict', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ review_text: text }),
+          body: JSON.stringify(body),
         });
         const data = await res.json();
 
@@ -293,6 +471,7 @@
           resultDiv.innerHTML = `<div class="error-box">${data.error || 'An error occurred.'}</div>`;
         } else {
           resultDiv.innerHTML = buildResult(data);
+          addToHistory(text, data);
         }
       } catch (e) {
         resultDiv.innerHTML = `<div class="error-box">Network error. Is the Flask server running?</div>`;
@@ -308,8 +487,24 @@
       const cls    = isFake ? 'fake' : 'genuine';
       const icon   = isFake ? '&#x1F6A8;' : '&#x2705;';
       const title  = isFake ? 'FAKE Review' : 'GENUINE Review';
+      const tier   = data.confidence_tier || 'high';
 
-      // Confidence bars
+      const tierLabel = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
+      const confBadge = `<span class="conf-badge ${tier}">${tierLabel[tier]}</span>`;
+
+      // Low-confidence warning
+      let warnHtml = '';
+      if (tier === 'low') {
+        warnHtml = `<div class="low-conf-warning">
+          ⚠️ <strong>Low confidence (${data.confidence}%)</strong> — the model is uncertain about this review.
+          The result may not be reliable. Try adding a star rating or providing more text.
+        </div>`;
+      } else if (tier === 'medium') {
+        warnHtml = `<div class="low-conf-warning">
+          ⚠️ <strong>Moderate confidence (${data.confidence}%)</strong> — treat this result with some caution.
+        </div>`;
+      }
+
       const bars = `
         <div class="prob-row">
           <span class="prob-label">Genuine</span>
@@ -322,7 +517,6 @@
           <span class="prob-pct">${data.probabilities.fake}%</span>
         </div>`;
 
-      // Phase 4: signals
       let signalsHtml = '';
       const signals = data.signals || [];
       if (signals.length > 0) {
@@ -348,15 +542,121 @@
       }
 
       return `
+        ${warnHtml}
         <div class="verdict-box ${cls}">
           <div class="verdict-row">
             <span class="verdict-icon">${icon}</span>
             <span class="verdict-label">${title}</span>
+            ${confBadge}
           </div>
           <div class="verdict-conf">Model confidence: <strong>${data.confidence}%</strong></div>
           ${bars}
         </div>
         ${signalsHtml}`;
+    }
+
+    // ---- History ----
+    let _history = [];
+
+    function addToHistory(text, data) {
+      _history.unshift({ text, data, ts: Date.now() });
+      if (_history.length > 10) _history.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const section = document.getElementById('historySection');
+      const list    = document.getElementById('historyList');
+      if (_history.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+      list.innerHTML = _history.map((h, i) => `
+        <div class="history-item" data-idx="${i}">
+          <span class="badge ${h.data.label}">${h.data.label.toUpperCase()}</span>
+          <span class="snip">${h.text.slice(0, 90)}${h.text.length > 90 ? '…' : ''}</span>
+          <span class="conf">${h.data.confidence}%</span>
+        </div>`).join('');
+
+      list.querySelectorAll('.history-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const h = _history[+el.dataset.idx];
+          textarea.value = h.text;
+          charCount.textContent = h.text.length;
+          resultDiv.innerHTML = buildResult(h.data);
+          resultDiv.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    document.getElementById('clearHistory').addEventListener('click', () => {
+      _history = [];
+      renderHistory();
+    });
+
+    // ---- Batch tab ----
+    const batchBtn     = document.getElementById('batchBtn');
+    const batchInput   = document.getElementById('batchInput');
+    const batchResults = document.getElementById('batchResults');
+
+    batchBtn.addEventListener('click', async () => {
+      const lines = batchInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      if (lines.length > 50) {
+        batchResults.innerHTML = '<div class="error-box">Maximum 50 reviews per batch.</div>';
+        batchResults.style.display = 'block';
+        return;
+      }
+
+      batchBtn.disabled = true;
+      batchBtn.innerHTML = `<span class="spinner"></span>Analyzing ${lines.length} reviews...`;
+      batchResults.style.display = 'none';
+
+      try {
+        const res  = await fetch('/predict_batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reviews: lines }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          batchResults.innerHTML = `<div class="error-box">${data.error || 'An error occurred.'}</div>`;
+        } else {
+          batchResults.innerHTML = buildBatchResults(data.results);
+        }
+      } catch (e) {
+        batchResults.innerHTML = `<div class="error-box">Network error. Is the Flask server running?</div>`;
+      }
+
+      batchResults.style.display = 'block';
+      batchBtn.disabled = false;
+      batchBtn.textContent = 'Analyze All Reviews';
+    });
+
+    function buildBatchResults(results) {
+      const fakeCount = results.filter(r => r.label === 'fake').length;
+      const rows = results.map((r, i) => {
+        if (r.error) return `
+          <div class="batch-row">
+            <span class="badge error">ERROR</span>
+            <span class="snippet">${r.review || '—'}</span>
+            <span class="pct">${r.error}</span>
+          </div>`;
+        return `
+          <div class="batch-row">
+            <span class="badge ${r.label}">${r.label.toUpperCase()}</span>
+            <span class="snippet">${(r.review_snippet || '').replace(/</g,'&lt;')}</span>
+            <span class="pct">${r.confidence}%</span>
+          </div>`;
+      }).join('');
+
+      const summary = `<div style="font-size:0.84rem;color:#57606a;margin-bottom:0.75rem;">
+        <strong>${results.length}</strong> reviews analysed —
+        <span style="color:#dc2626;font-weight:600">${fakeCount} fake</span>,
+        <span style="color:#16a34a;font-weight:600">${results.length - fakeCount} genuine</span>
+      </div>`;
+
+      return `<div class="batch-results-title">Results</div>${summary}${rows}`;
     }
   </script>
 </body>
