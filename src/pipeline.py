@@ -503,10 +503,18 @@ def _build_signals(feats: dict) -> list[dict]:
             "detail": "Real reviews almost always mention at least one imperfection",
             "type": "fake_signal",
         })
-    if feats["is_too_short"]:
+    # Short AND no specific product details — combined signal is meaningful.
+    # Short alone is NOT enough; "Works great." could be genuine.
+    if feats["is_too_short"] and feats["specificity_score"] == 0:
         signals.append({
-            "label": "Very short review (fewer than 8 words)",
-            "detail": "Suspiciously brief with no useful information",
+            "label": "Very short with zero product-specific details",
+            "detail": "Brief reviews that mention no actual product features are uninformative and suspicious",
+            "type": "fake_signal",
+        })
+    elif feats["specificity_score"] == 0 and feats["word_count"] < 20 and not feats["has_contrast"]:
+        signals.append({
+            "label": "No specific product features mentioned",
+            "detail": "Genuine reviews usually reference at least one real detail (size, fit, material, battery, etc.)",
             "type": "fake_signal",
         })
     adj_noun = feats.get("adj_noun_ratio", 0)

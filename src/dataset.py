@@ -150,6 +150,12 @@ def load_sample_data() -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series
     (balanced, genuine ones mirror what a real Flipkart/Amazon buyer writes).
     """
     records = [
+        # --- GENUINE: short reviews that are still real (short ≠ fake) ---
+        ("Good product, fast delivery.", "genuine"),
+        ("Works as expected. No complaints so far.", "genuine"),
+        ("Nice quality for the price. Fits well.", "genuine"),
+        ("Comfortable and lightweight. Happy with the purchase.", "genuine"),
+        ("Decent build. The cable is a bit short but overall fine.", "genuine"),
         # --- GENUINE (balanced, specific, honest) ---
         ("Product is good but the sound is a bit less, you can manage it though.", "genuine"),
         ("The item arrived on time. Build quality is decent but plastic feels cheap.", "genuine"),

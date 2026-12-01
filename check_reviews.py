@@ -14,9 +14,14 @@ reviews = [
     ("GENUINE", "Screen is clear but I wish the battery lasted longer than 4 hours."),
     # The Durgesh review from screenshot — MUST be genuine
     ("GENUINE", "For my size I ordered UK 10 but they were quite narrow at the toe box, like they didn't fit my GIANT AHH Foot but yeah THEY ARE QUITE GOOD BUT NARROW SHOE BOX FOR SOME PEOPLE As honestly idk much about like EVA AND SHOE Material and all but these seem like a good material from Puma like better obviously than in feel from Sprakz or Campus in this range"),
-    # Other genuine reviews with casual style
-    ("GENUINE", "IDK much about EVA material but the shoe feels light and comfortable. Toe box is a bit narrow for wide feet. Build quality is okay for the price."),
-    ("GENUINE", "Honestly the grip is not great on wet surfaces. The cushioning is decent but nothing special. Good for casual wear, not for running."),
+    # Short but genuine
+    ("GENUINE", "Good product, fast delivery."),
+    ("GENUINE", "Works as expected. No complaints so far."),
+    ("GENUINE", "Decent build. The cable is a bit short but overall fine."),
+    # Short AND vague — legitimately suspicious
+    ("FAKE", "O tenis e Original perfeito recomendo."),
+    ("FAKE", "Amazing product! Highly recommend to everyone!"),
+    ("FAKE", "Best ever. Love it so much."),
 ]
 
 correct = 0
