@@ -522,6 +522,18 @@ def _build_signals(feats: dict) -> list[dict]:
             "detail": "Fake reviews often read like slogans — short, punchy, context-free",
             "type": "fake_signal",
         })
+    if feats.get("has_fake_contrast", 0):
+        signals.append({
+            "label": "Contrast word used as praise amplifier ('but this is the greatest')",
+            "detail": "Genuine 'but' introduces a criticism; here it escalates praise — a fake pattern",
+            "type": "fake_signal",
+        })
+    if feats.get("has_superlative_triplet", 0):
+        signals.append({
+            "label": "Superlative triplet detected (perfect X, perfect Y, perfect Z)",
+            "detail": "Repeating the same superlative across all aspects is a hallmark of scripted fake reviews",
+            "type": "fake_signal",
+        })
     if feats.get("rating_mismatch", 0):
         signals.append({
             "label": "Rating doesn't match the review text",

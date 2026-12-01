@@ -57,11 +57,18 @@ _LEMMA = WordNetLemmatizer()
 # ---------------------------------------------------------------------------
 
 _GENERIC_ADJECTIVES = {
+    # Superlatives / intensifiers
     "amazing", "incredible", "awesome", "fantastic", "wonderful", "perfect",
     "excellent", "outstanding", "superb", "brilliant", "magnificent", "fabulous",
     "unbelievable", "extraordinary", "phenomenal", "exceptional", "best", "great",
+    "greatest", "greatest ever", "greatest product", "finest", "top-notch",
     "love", "loved", "lovely", "gorgeous", "mind", "blowing", "wow", "omg",
     "flawless", "immaculate", "impeccable", "ideal", "ultimate", "supreme",
+    # Vague all-encompassing praise
+    "everything", "nothing", "everything", "anything", "ever", "history",
+    "life", "changed", "changed my life", "highly", "recommend", "must",
+    "absolutely", "totally", "completely", "literally", "definitely", "certainly",
+    "world", "universe", "ever seen", "never seen",
 }
 
 _TEMPORAL_PATTERNS = re.compile(
@@ -99,7 +106,25 @@ _HEDGE_WORDS = re.compile(
 _NEGATIVE_PHRASES = re.compile(
     r"\b(not good|not great|bad|poor|disappointing|disappoints|fail|fails|broke|broken|"
     r"cheap|flimsy|slow|loud|small|big|heavy|short|weak|dull|dim|scratched|damaged|"
-    r"missing|wrong|late|delayed|expensive|overpriced|waste|regret)\b",
+    r"missing|wrong|late|delayed|expensive|overpriced|waste|regret|issue|problem|"
+    r"complaint|drawback|downside|unfortunately|however could|not perfect|not great|"
+    r"could be better|could have been better|bit disappointing|slightly)\b",
+    re.IGNORECASE,
+)
+
+# Fake contrast pattern: "but this is [superlative]" — fake reviews use "but" as a
+# rhetorical device to amplify praise, not to express criticism.
+_FAKE_CONTRAST = re.compile(
+    r"\bbut\s+(this|it|the product|everything).{0,40}(greatest|best|perfect|amazing|"
+    r"incredible|excellent|outstanding|superb|fantastic|wonderful|awesome|changed)",
+    re.IGNORECASE,
+)
+
+# Superlative triplet: "perfect X, perfect Y, perfect Z" — repetitive uniform praise
+_SUPERLATIVE_TRIPLET = re.compile(
+    r"\b(perfect|excellent|amazing|great|best|outstanding)\s+\w+[,.]?\s+"
+    r"(perfect|excellent|amazing|great|best|outstanding)\s+\w+[,.]?\s+"
+    r"(perfect|excellent|amazing|great|best|outstanding)\s+\w+",
     re.IGNORECASE,
 )
 
@@ -184,6 +209,12 @@ def extract_features(text: str, rating: float = None) -> dict:
 
     multi_exclaim = len(re.findall(r"!{2,}", raw))
     multi_question = len(re.findall(r"\?{2,}", raw))
+
+    # Fake contrast: "but this is the greatest" (praise amplifier, not real criticism)
+    has_fake_contrast = int(bool(_FAKE_CONTRAST.search(raw)))
+
+    # Superlative triplet: "perfect quality, perfect delivery, perfect everything"
+    has_superlative_triplet = int(bool(_SUPERLATIVE_TRIPLET.search(raw)))
 
     # ----- Phase 5: new features -----
 
@@ -272,6 +303,8 @@ def extract_features(text: str, rating: float = None) -> dict:
         "multi_question": multi_question,
         "temporal_count": temporal_count,
         "contrast_count": contrast_count,
+        "has_fake_contrast": has_fake_contrast,
+        "has_superlative_triplet": has_superlative_triplet,
         # Phase 5
         "adj_noun_ratio": adj_noun_ratio,
         "noun_density": noun_density,
